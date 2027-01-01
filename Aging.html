@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FemCare — Life-Stage Women's Health</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --outer-bg: #140D0B;
+      --app-bg: #231714;
+      --surface: #2F1F1B;
+      --surface-elevated: #3B2722;
+      --border-soft: rgba(232, 180, 188, 0.18);
+
+      --blush-main: #E8B4BC;
+      --blush-soft: #F5DCE0;
+      --blush-glow: rgba(232, 180, 188, 0.18);
+      --sage-soft: #B9D4C2;
+
+      /* 4-tier FIGO status colors */
+      --st-ok: #7FD19B;
+      --st-borderline: #F2C96B;
+      --st-mild: #FF9A8B;
+      --st-severe: #FF4D4D;
+
+      --text-primary: #F7ECEA;
+      --text-secondary: #C8B2AD;
+      --text-muted: #987F7A;
+
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .phone-app[data-stage="child"] {
+      --app-bg: #241B19; --surface: #332522; --surface-elevated: #402E2A;
+      --blush-main: #F2B89A; --blush-soft: #FCE2D4; --blush-glow: rgba(242, 184, 154, 0.20);
+    }
+    .phone-app[data-stage="teen"] {
+      --app-bg: #211717; --surface: #302121; --surface-elevated: #3D2A2A;
+      --blush-main: #E89EB4; --blush-soft: #F9DCE5; --blush-glow: rgba(232, 158, 180, 0.20);
+    }
+    .phone-app[data-stage="adult"] {
+      --app-bg: #231714; --surface: #2F1F1B; --surface-elevated: #3B2722;
+      --blush-main: #E8B4BC; --blush-soft: #F5DCE0; --blush-glow: rgba(232, 180, 188, 0.18);
+    }
+    .phone-app[data-stage="senior"] {
+      --app-bg: #1E1715; --surface: #2B211E; --surface-elevated: #382B27;
+      --blush-main: #DFC29A; --blush-soft: #F3E5D0; --blush-glow: rgba(223, 194, 154, 0.18);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0; background-color: var(--outer-bg); font-family: var(--font-sans);
+      color: var(--text-primary); display: flex; justify-content: center; min-height: 100vh;
+    }
+
+    .phone-app {
+      width: 100%; max-width: 420px; min-height: 100vh;
+      background: radial-gradient(circle at top right, var(--surface-elevated) 0%, var(--app-bg) 55%);
+      position: relative; padding-bottom: 92px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      overflow-x: hidden; transition: background 0.35s ease;
+    }
+
+    .hidden { display: none !important; }
+
+    @keyframes pageFade { from { opacity: 0; } to { opacity: 1; } }
+    .page-fade { animation: pageFade 0.24s ease-out both; }
+    @media (prefers-reduced-motion: reduce) { .page-fade { animation: none; } }
+
+    /* Onboarding */
+    .age-gate { padding: 48px 24px 32px; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+    .age-card {
+      background: linear-gradient(165deg, var(--surface-elevated), var(--surface));
+      border: 1px solid var(--border-soft); border-radius: 28px; padding: 28px 22px; text-align: center;
+    }
+    .eyebrow { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blush-main); font-weight: 600; }
+    .age-card h1 { font-family: var(--font-display); font-size: 34px; line-height: 1.08; margin: 8px 0 10px; }
+    .age-card p { font-size: 13px; line-height: 1.5; color: var(--text-secondary); margin: 0 0 22px; }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; text-align: left; }
+    .field-group label { font-size: 12px; color: var(--blush-soft); font-weight: 500; }
+    .field-input {
+      width: 100%; padding: 13px 16px; border-radius: 14px; border: 1px solid var(--border-soft);
+      background: var(--app-bg); color: var(--text-primary); font-family: var(--font-sans);
+      font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums lining-nums;
+    }
+    .field-input.center { text-align: center; }
+
+    .btn-primary {
+      width: 100%; border: none; border-radius: 16px; padding: 14px 18px;
+      background-color: var(--blush-main); color: #231714; font-family: var(--font-sans);
+      font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary:hover { background-color: var(--blush-soft); }
+    .btn-secondary {
+      background: var(--app-bg); border: 1px solid var(--border-soft); color: var(--blush-soft);
+      padding: 9px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: var(--font-sans);
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 22px 20px 10px; }
+    .topbar h1 { margin: 4px 0 0; font-family: var(--font-display); font-size: 30px; line-height: 1.05; }
+
+    .card {
+      margin: 12px 20px; padding: 20px 18px; border-radius: 24px;
+      background: linear-gradient(165deg, var(--surface-elevated), var(--surface));
+      border: 1px solid var(--border-soft);
+    }
+    .info-card {
+      background: var(--surface); border: 1px solid var(--border-soft); border-left: 3px solid var(--blush-main);
+      border-radius: 18px; padding: 14px 16px; margin: 0 20px 10px;
+    }
+    .tag { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--blush-main); font-weight: 600; }
+    .info-card h3 { margin: 5px 0 4px; font-size: 15px; }
+    .info-card p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--text-secondary); }
+
+    .section-header { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 22px 10px; }
+    .section-header h2 { margin: 0; font-family: var(--font-display); font-size: 24px; }
+    .section-header span { font-size: 12px; color: var(--text-muted); }
+
+    /* Ring */
+    .ring-wrap { position: relative; width: 190px; height: 190px; margin: 0 auto 16px; display: grid; place-items: center; }
+    .ring-svg { width: 190px; height: 190px; transform: rotate(-90deg); }
+    .ring-track { fill: none; stroke: rgba(247, 236, 234, 0.1); stroke-width: 10; }
+    .ring-progress { fill: none; stroke: var(--blush-main); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.35s ease; }
+    .ring-center {
+      position: absolute; inset: 16px; border-radius: 50%; background: rgba(35, 23, 20, 0.82);
+      border: 1px solid var(--border-soft); display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .day-number { font-family: var(--font-sans); font-size: 46px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums lining-nums; margin: 4px 0 2px; }
+    .day-caption { font-size: 11px; color: var(--text-secondary); }
+
+    /* Manual Day Picker + Delete */
+    .day-picker-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .link-danger {
+      background: none; border: none; color: var(--st-mild); font-size: 11px; font-weight: 600;
+      cursor: pointer; padding: 0; font-family: var(--font-sans);
+    }
+    .day-picker { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin: 0 0 12px; align-items: center; }
+    .day-pill-wrap { display: inline-flex; align-items: center; border-radius: 12px; border: 1px solid var(--border-soft); background: var(--app-bg); overflow: hidden; flex: 0 0 auto; }
+    .day-pill-wrap.active { background: var(--blush-main); border-color: var(--blush-main); }
+    .day-pill-btn {
+      background: none; border: none; color: var(--text-secondary); padding: 8px 10px;
+      font-size: 11px; font-weight: 600; cursor: pointer; font-family: var(--font-sans);
+    }
+    .day-pill-wrap.active .day-pill-btn { color: #231714; }
+    .day-del-btn {
+      background: none; border: none; border-left: 1px solid rgba(255,255,255,0.08);
+      color: var(--text-muted); padding: 8px 6px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .day-del-btn:hover { color: var(--st-severe); }
+    .day-add-btn {
+      flex: 0 0 auto; padding: 8px 11px; border-radius: 12px; border: 1px dashed var(--border-soft);
+      background: transparent; color: var(--blush-soft); font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Flow & Pain */
+    .flow-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 12px; }
+    .flow-btn {
+      background: var(--app-bg); border: 1px solid var(--border-soft); color: var(--text-secondary);
+      padding: 10px 6px; border-radius: 12px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: var(--font-sans);
+    }
+    .flow-btn.selected { background: var(--blush-glow); border-color: var(--blush-main); color: var(--blush-soft); }
+
+    .pain-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 14px; }
+    .pain-btn {
+      background: var(--app-bg); border: 1px solid var(--border-soft); color: var(--text-secondary);
+      padding: 8px 4px; border-radius: 10px; font-size: 11px; cursor: pointer; font-family: var(--font-sans);
+    }
+    .pain-btn.selected { border-color: var(--blush-soft); color: var(--blush-soft); background: var(--blush-glow); font-weight: 600; }
+
+    /* PBAC */
+    .pvac-card { background: rgba(20, 13, 11, 0.55); border: 1px solid var(--border-soft); border-radius: 16px; padding: 14px; margin: 10px 0 14px; text-align: left; }
+    .pvac-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .pvac-tab { padding: 8px; border-radius: 10px; border: 1px solid var(--border-soft); background: var(--app-bg); color: var(--text-secondary); font-size: 12px; font-weight: 600; cursor: pointer; }
+    .pvac-tab.active { background: var(--blush-glow); border-color: var(--blush-main); color: var(--blush-soft); }
+    .pvac-levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pvac-item { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 14px; padding: 10px 6px; text-align: center; cursor: pointer; }
+    .pvac-item.active { border-color: var(--blush-main); background: var(--blush-glow); }
+    .pvac-count { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; }
+    .pvac-count button { width: 24px; height: 24px; border-radius: 8px; border: 1px solid var(--border-soft); background: var(--app-bg); color: var(--blush-soft); font-weight: 700; cursor: pointer; }
+    .pvac-count span { min-width: 18px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }
+    .clot-toggle { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border-soft); font-size: 12px; color: var(--text-secondary); cursor: pointer; }
+
+    /* Chart & 4-tier FIGO Table */
+    .chart-wrap { background: rgba(20, 13, 11, 0.55); border: 1px solid var(--border-soft); border-radius: 16px; padding: 16px 12px 12px; margin-top: 12px; }
+    .chart-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 120px; padding-bottom: 6px; border-bottom: 1px solid var(--border-soft); }
+    .bar-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+    .pain-wave { font-size: 11px; font-weight: 700; color: var(--blush-soft); line-height: 1; letter-spacing: -1px; }
+    .bar-fill { width: 100%; max-width: 24px; border-radius: 6px 6px 2px 2px; background: var(--blush-main); }
+    .bar-fill.imb-detected { background: var(--st-borderline); }
+    .bar-label { font-size: 10px; color: var(--text-muted); margin-top: 4px; }
+
+    .figo-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11px; }
+    .figo-table th, .figo-table td { padding: 8px 6px; border-bottom: 1px solid var(--border-soft); text-align: left; vertical-align: top; }
+    .figo-table th { color: var(--text-muted); font-weight: 600; }
+
+    .st-ok { color: var(--st-ok); font-weight: 700; }
+    .st-borderline { color: var(--st-borderline); font-weight: 700; }
+    .st-mild { color: var(--st-mild); font-weight: 700; }
+    .st-severe { color: var(--st-severe); font-weight: 700; }
+
+    .figo-alert {
+      margin-top: 12px; padding: 12px 14px; border-radius: 14px;
+      font-size: 12px; line-height: 1.5; border-left: 4px solid;
+    }
+    .figo-alert.ok { background: rgba(127, 209, 155, 0.12); border-color: var(--st-ok); color: var(--st-ok); }
+    .figo-alert.borderline { background: rgba(242, 201, 107, 0.14); border-color: var(--st-borderline); color: var(--st-borderline); }
+    .figo-alert.mild { background: rgba(255, 154, 139, 0.16); border-color: var(--st-mild); color: var(--st-mild); }
+    .figo-alert.severe { background: rgba(255, 77, 77, 0.18); border-color: var(--st-severe); color: #FFD6D6; }
+
+    .imb-review-box {
+      margin-top: 14px; padding: 12px; border-radius: 14px;
+      background: rgba(20, 13, 11, 0.55); border: 1px solid var(--border-soft);
+    }
+    .imb-select {
+      width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border-soft);
+      background: var(--surface); color: var(--text-primary); font-size: 12px; margin-top: 6px;
+    }
+
+    /* Calendar */
+    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .cal-header h3 { margin: 0; font-family: var(--font-display); font-size: 22px; }
+    .cal-weekdays, .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+    .cal-weekdays span { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; padding-bottom: 6px; }
+    .cal-day { aspect-ratio: 1; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-variant-numeric: tabular-nums lining-nums; cursor: pointer; border: 1px solid transparent; color: var(--text-primary); background: rgba(20, 13, 11, 0.35); }
+    .cal-day.empty { background: transparent; cursor: default; }
+    .cal-day.period { background: var(--blush-main); color: #231714; font-weight: 700; }
+    .cal-day.predicted { border: 1px dashed var(--blush-main); color: var(--blush-soft); }
+    .cal-day.fertile { background: rgba(185, 212, 194, 0.2); color: var(--sage-soft); border: 1px solid rgba(185, 212, 194, 0.4); }
+    .cal-day.today { box-shadow: 0 0 0 2px var(--blush-soft); }
+    .cal-legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; font-size: 11px; color: var(--text-secondary); }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+
+    /* Video */
+    .video-box { background: var(--app-bg); border: 1px solid var(--border-soft); border-radius: 16px; padding: 14px; margin-top: 10px; }
+    .video-thumb { height: 100px; border-radius: 12px; background: var(--surface-elevated); display: flex; align-items: center; justify-content: center; color: var(--blush-soft); font-size: 12px; font-weight: 600; margin-bottom: 10px; border: 1px solid var(--border-soft); }
+    .baseline-input { width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border-soft); background: var(--surface); color: var(--text-primary); font-size: 12px; font-family: var(--font-sans); }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; width: 100%; max-width: 420px; background: rgba(25, 16, 14, 0.96);
+      backdrop-filter: blur(12px); border-top: 1px solid var(--border-soft); display: grid;
+      grid-template-columns: repeat(4, 1fr); padding: 10px 8px 14px; z-index: 20;
+    }
+    .nav-btn { background: none; border: none; color: var(--text-muted); font-family: var(--font-sans); font-size: 11px; font-weight: 500; padding: 7px 4px; border-radius: 12px; cursor: pointer; }
+    .nav-btn.active { color: var(--blush-soft); background: var(--blush-glow); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="phone-app" data-stage="adult">
+
+    <!-- STEP 1: NICKNAME + AGE GATE -->
+    <section id="age-gate" class="age-gate page-fade">
+      <div class="age-card">
+        <div class="eyebrow">FemCare · Personalized Setup</div>
+        <h1>Welcome to your health space</h1>
+        <p>Tell us how you'd like to be called and your age so we can adapt your care experience.</p>
+
+        <div class="field-group">
+          <label for="nickname-input">Nickname</label>
+          <input id="nickname-input" class="field-input" type="text" maxlength="24" placeholder="e.g. Maya" />
+        </div>
+
+        <div class="field-group" style="margin-bottom: 20px;">
+          <label for="age-input">Age (Years)</label>
+          <input id="age-input" class="field-input center" type="number" min="1" max="110" placeholder="Enter age" />
+        </div>
+
+        <button class="btn-primary" onclick="enterApp()">Continue</button>
+      </div>
+    </section>
+
+    <!-- STEP 2: MAIN APP -->
+    <div id="main-app" class="hidden">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow" id="stage-badge">Full Cycle · Ages 21–50</div>
+          <h1 id="stage-title">Hello</h1>
+        </div>
+        <button class="btn-secondary" onclick="showAgeGate()">Edit Profile</button>
+      </header>
+
+      <main id="tab-home"></main>
+      <main id="tab-calendar" class="hidden"></main>
+      <main id="tab-analyze" class="hidden"></main>
+
+      <main id="tab-vaccines" class="hidden">
+        <div class="section-header">
+          <h2>Care & Vaccines</h2>
+          <span id="vaccine-age-label"></span>
+        </div>
+        <div id="vaccines-content"></div>
+      </main>
+
+      <main id="tab-guides" class="hidden">
+        <div class="section-header">
+          <h2>Knowledge Hub</h2>
+          <span>Age-adapted</span>
+        </div>
+        <div id="guides-content"></div>
+      </main>
+
+      <nav class="bottom-nav">
+        <button class="nav-btn active" data-tab="home" onclick="switchTab('home', this)">Home</button>
+        <button class="nav-btn" data-tab="calendar" onclick="switchTab('calendar', this)">Calendar</button>
+        <button class="nav-btn" data-tab="vaccines" onclick="switchTab('vaccines', this)">Care</button>
+        <button class="nav-btn" data-tab="guides" onclick="switchTab('guides', this)">Guides</button>
+      </nav>
+    </div>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'femcare_state_v3';
+
+    let userNickname = '';
+    let userAge = 28;
+    let userStage = 'adult';
+    let currentFlow = 'Normal';
+    let currentPain = 'None';
+    let baselineCycle = 28;
+    let periodActive = false;
+    let activePeriodDay = 0;
+    let selectedLogDay = 1;
+
+    let periodDays = new Set([1, 2, 3, 4, 5]);
+    let hormoneBleed = 'Not Applicable';
+    let imbOverrideType = 'Auto'; // 'Auto' | 'None' | 'Random' | 'Cyclic - Early' | 'Cyclic - Mid' | 'Cyclic - Late'
+
+    let pvacMode = 'pads';
+    let pvacCounts = {
+      pads:   { light: 0, moderate: 0, heavy: 0, clots: false },
+      tampon: { light: 0, moderate: 0, heavy: 0, clots: false }
+    };
+
+    let cycleHistory = [
+      { gapDays: 28, durationDays: 5 },
+      { gapDays: 29, durationDays: 5 },
+      { gapDays: 27, durationDays: 5 }
+    ];
+
+    // ผู้ใช้กรอกแค่วัน + ปริมาณเลือดตามปกติ ไม่ต้องรู้คำว่า IMB ล่วงหน้า
+    let dailyCycleLog = [
+      { day: 1, flow: 'Light',  pain: 'Mild' },
+      { day: 2, flow: 'Heavy',  pain: 'Severe' },
+      { day: 3, flow: 'Normal', pain: 'Moderate' },
+      { day: 4, flow: 'Normal', pain: 'Mild' },
+      { day: 5, flow: 'Light',  pain: 'None' },
+      { day: 6, flow: 'None',   pain: 'None' },
+      { day: 7, flow: 'None',   pain: 'None' }
+    ];
+
+    let savedVideos = [
+      { title: 'Understanding Gynecologic Cancer Screening After 50', url: 'https://www.youtube.com' },
+      { title: 'Daily Relief & Care for Vaginal Dryness', url: 'https://www.youtube.com' }
+    ];
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          userNickname, userAge, userStage, currentFlow, currentPain,
+          baselineCycle, periodActive, activePeriodDay, selectedLogDay,
+          periodDays: Array.from(periodDays),
+          hormoneBleed, imbOverrideType, pvacCounts, cycleHistory, dailyCycleLog, savedVideos
+        }));
+      } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        if (s.userNickname) userNickname = s.userNickname;
+        if (s.userAge) userAge = s.userAge;
+        if (s.userStage) userStage = s.userStage;
+        if (s.currentFlow) currentFlow = s.currentFlow;
+        if (s.currentPain) currentPain = s.currentPain;
+        if (s.baselineCycle) baselineCycle = s.baselineCycle;
+        if (typeof s.periodActive === 'boolean') periodActive = s.periodActive;
+        if (typeof s.activePeriodDay === 'number') activePeriodDay = s.activePeriodDay;
+        if (typeof s.selectedLogDay === 'number') selectedLogDay = s.selectedLogDay;
+        if (Array.isArray(s.periodDays)) periodDays = new Set(s.periodDays);
+        if (s.hormoneBleed) hormoneBleed = s.hormoneBleed;
+        if (s.imbOverrideType) imbOverrideType = s.imbOverrideType;
+        if (s.pvacCounts) pvacCounts = s.pvacCounts;
+        if (Array.isArray(s.cycleHistory)) cycleHistory = s.cycleHistory;
+        if (Array.isArray(s.dailyCycleLog)) dailyCycleLog = s.dailyCycleLog;
+        if (Array.isArray(s.savedVideos)) savedVideos = s.savedVideos;
+      } catch (_) {}
+    }
+
+    function fadePage(selector) {
+      const el = document.querySelector(selector);
+      if (!el) return;
+      el.classList.remove('page-fade');
+      void el.offsetWidth;
+      el.classList.add('page-fade');
+    }
+
+    function getStage(age) {
+      if (age < 8) return 'child';
+      if (age <= 20) return 'teen';
+      if (age <= 50) return 'adult';
+      return 'senior';
+    }
+
+    function enterApp() {
+      const nickInput = document.getElementById('nickname-input').value.trim();
+      const rawAge = parseInt(document.getElementById('age-input').value, 10);
+      if (isNaN(rawAge) || rawAge < 1 || rawAge > 110) {
+        document.getElementById('age-input').focus();
+        return;
+      }
+      userNickname = nickInput || 'Friend';
+      userAge = rawAge;
+      userStage = getStage(userAge);
+      document.querySelector('.phone-app').dataset.stage = userStage;
+      saveState();
+
+      document.getElementById('age-gate').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+
+      renderHeader();
+      renderHome();
+      renderCalendar();
+      renderVaccines();
+      renderGuides();
+      switchTab('home', document.querySelector('.nav-btn[data-tab="home"]'));
+      fadePage('#main-app');
+    }
+
+    function showAgeGate() {
+      document.getElementById('nickname-input').value = userNickname;
+      document.getElementById('age-input').value = userAge;
+      document.getElementById('main-app').classList.add('hidden');
+      document.getElementById('age-gate').classList.remove('hidden');
+      fadePage('#age-gate');
+    }
+
+    function renderHeader() {
+      const badge = document.getElementById('stage-badge');
+      const title = document.getElementById('stage-title');
+      document.getElementById('vaccine-age-label').textContent = `Age ${userAge}`;
+
+      if (userStage === 'child') {
+        badge.textContent = 'Child Wellness · Under 8';
+        title.textContent = `Hi, ${userNickname}`;
+      } else if (userStage === 'teen') {
+        badge.textContent = 'Youth Care · Ages 8–20';
+        title.textContent = `Hey, ${userNickname}`;
+      } else if (userStage === 'adult') {
+        badge.textContent = 'Full Cycle · Ages 21–50';
+        title.textContent = `Hello, ${userNickname}`;
+      } else {
+        badge.textContent = 'Healthy Aging · 50+';
+        title.textContent = `Hello, ${userNickname}`;
+      }
+    }
+
+    function padSvg(level) {
+      const fillMap = {
+        light:    '<ellipse cx="26" cy="14" rx="5" ry="3.2" fill="#C94A4A"/>',
+        moderate: '<path d="M12 16 Q20 7 28 14 Q35 19 41 13 Q36 22 25 21 Q15 21 12 16 Z" fill="#B53838"/>',
+        heavy:    '<rect x="6" y="6" width="40" height="16" rx="5" fill="#962525"/>'
+      };
+      return `<svg width="52" height="28" viewBox="0 0 52 28" aria-hidden="true"><rect x="2" y="2" width="48" height="24" rx="6" fill="#F7ECEA" stroke="#3E2723" stroke-width="2"/>${fillMap[level]}</svg>`;
+    }
+
+    function tamponSvg(level) {
+      const fillMap = {
+        light:    '<path d="M13 5 H33 V11 H13 Z" fill="#C94A4A"/>',
+        moderate: '<path d="M13 5 H33 V18 Q28 14 23 19 Q18 15 13 18 Z" fill="#B53838"/>',
+        heavy:    '<rect x="13" y="5" width="20" height="21" rx="3" fill="#962525"/>'
+      };
+      return `<svg width="46" height="34" viewBox="0 0 46 34" aria-hidden="true"><rect x="12" y="4" width="22" height="23" rx="4" fill="#F7ECEA" stroke="#3E2723" stroke-width="2"/>${fillMap[level]}<path d="M12 22 Q4 24 6 31" fill="none" stroke="#C8B2AD" stroke-width="2" stroke-linecap="round"/></svg>`;
+    }
+
+    function getPbacSummary() {
+      const p = pvacCounts.pads;
+      const t = pvacCounts.tampon;
+      const score =
+        (p.light * 1) + (p.moderate * 5) + (p.heavy * 20) + (p.clots ? 5 : 0) +
+        (t.light * 1) + (t.moderate * 5) + (t.heavy * 10) + (t.clots ? 5 : 0);
+
+      let label = 'Not logged yet';
+      let mappedFlow = currentFlow;
+      if (score > 0) {
+        if (score < 20) { label = 'Light'; mappedFlow = 'Light'; }
+        else if (score < 100) { label = 'Moderate'; mappedFlow = 'Normal'; }
+        else { label = 'Heavy'; mappedFlow = 'Heavy'; }
+      }
+      return { score, label, mappedFlow };
+    }
+
+    function renderPvacWidget() {
+      const data = pvacCounts[pvacMode];
+      const summary = getPbacSummary();
+      const levels = [
+        { key: 'light',    name: 'Light',    hint: 'Spotting' },
+        { key: 'moderate', name: 'Moderate', hint: 'Partial' },
+        { key: 'heavy',    name: 'Heavy',    hint: 'Full' }
+      ];
+
+      const itemsHtml = levels.map(lv => {
+        const count = data[lv.key];
+        const icon = pvacMode === 'pads' ? padSvg(lv.key) : tamponSvg(lv.key);
+        return `
+          <div class="pvac-item ${count > 0 ? 'active' : ''}" onclick="adjustPvac('${lv.key}', 1)">
+            <div>${icon}</div>
+            <div style="font-size:11px; font-weight:700; margin-top:4px;">${lv.name}</div>
+            <div style="font-size:9px; color:var(--text-muted);">${lv.hint}</div>
+            <div class="pvac-count" onclick="event.stopPropagation()">
+              <button type="button" onclick="adjustPvac('${lv.key}', -1)">-</button>
+              <span>${count}</span>
+              <button type="button" onclick="adjustPvac('${lv.key}', 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="pvac-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span class="tag">PBAC Visual Log</span>
+            <span style="font-size:11px; color:var(--blush-soft); font-weight:600;">${summary.label} · ${summary.score}</span>
+          </div>
+          <div class="pvac-tabs">
+            <button type="button" class="pvac-tab ${pvacMode === 'pads' ? 'active' : ''}" onclick="setPvacMode('pads')">Pads</button>
+            <button type="button" class="pvac-tab ${pvacMode === 'tampon' ? 'active' : ''}" onclick="setPvacMode('tampon')">Tampon</button>
+          </div>
+          <div class="pvac-levels">${itemsHtml}</div>
+          <label class="clot-toggle">
+            <span>Clots / Flooding</span>
+            <input type="checkbox" ${data.clots ? 'checked' : ''} onchange="togglePvacClots(this.checked)" />
+          </label>
+        </div>
+      `;
+    }
+
+    function setPvacMode(mode) { pvacMode = mode; saveState(); renderHome(); }
+
+    function adjustPvac(level, delta) {
+      pvacCounts[pvacMode][level] = Math.max(0, pvacCounts[pvacMode][level] + delta);
+      const summary = getPbacSummary();
+      if (summary.score > 0) {
+        currentFlow = summary.mappedFlow;
+        const entry = dailyCycleLog[selectedLogDay - 1];
+        if (entry) entry.flow = currentFlow;
+      }
+      saveState();
+      renderHome();
+    }
+
+    function togglePvacClots(checked) { pvacCounts[pvacMode].clots = checked; saveState(); renderHome(); }
+
+    function selectManualDay(dayNum) {
+      selectedLogDay = dayNum;
+      const entry = dailyCycleLog[dayNum - 1];
+      if (entry) {
+        currentFlow = entry.flow === 'None' ? 'Normal' : entry.flow;
+        currentPain = entry.pain;
+      }
+      saveState();
+      renderHome();
+    }
+
+    function addManualDay() {
+      const nextNum = dailyCycleLog.length + 1;
+      if (nextNum > 28) return;
+      dailyCycleLog.push({ day: nextNum, flow: 'Normal', pain: 'None' });
+      selectedLogDay = nextNum;
+      currentFlow = 'Normal';
+      currentPain = 'None';
+      periodDays.add(Math.min(31, nextNum));
+      saveState();
+      renderHome();
+      renderCalendar();
+    }
+
+    function deleteDay(dayNum) {
+      if (dailyCycleLog.length <= 1) return;
+      dailyCycleLog = dailyCycleLog
+        .filter(d => d.day !== dayNum)
+        .map((d, i) => ({ ...d, day: i + 1 }));
+      periodDays.delete(dayNum);
+      selectedLogDay = Math.min(selectedLogDay, dailyCycleLog.length);
+      saveState();
+      renderHome();
+      renderCalendar();
+    }
+
+    function removeLastDay() {
+      if (dailyCycleLog.length <= 1) return;
+      deleteDay(dailyCycleLog.length);
+    }
+
+    function renderDayPicker() {
+      const pills = dailyCycleLog.map((item, idx) => {
+        const d = idx + 1;
+        const isActive = selectedLogDay === d;
+        const canDelete = d > 5 && dailyCycleLog.length > 1;
+        return `
+          <div class="day-pill-wrap ${isActive ? 'active' : ''}">
+            <button type="button" class="day-pill-btn" onclick="selectManualDay(${d})">D${d}</button>
+            ${canDelete ? `<button type="button" class="day-del-btn" title="Delete Day ${d}" onclick="deleteDay(${d})">×</button>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="day-picker-top">
+          <span style="font-size:11px; color:var(--text-muted);">Select Day to Log / Edit</span>
+          ${dailyCycleLog.length > 5 ? `<button type="button" class="link-danger" onclick="removeLastDay()">Remove last day</button>` : ''}
+        </div>
+        <div class="day-picker">
+          ${pills}
+          <button type="button" class="day-add-btn" onclick="addManualDay()">+ Add Day</button>
+        </div>
+      `;
+    }
+
+    function renderHome() {
+      const home = document.getElementById('tab-home');
+
+      if (userStage === 'child') {
+        home.innerHTML = `
+          <div class="card">
+            <div class="tag">Kid-Safe Mode</div>
+            <h2 style="font-family: var(--font-display); font-size: 26px; margin: 6px 0 8px;">Daily Healthy Habits</h2>
+            <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+              Period tracking is hidden for ages under 8. Focuses on safe body boundaries, hygiene, and trusted health notes.
+            </p>
+          </div>
+          <div class="info-card">
+            <div class="tag">Body Boundaries</div>
+            <h3>Safe Touch & Privacy</h3>
+            <p>Understanding personal space and knowing it is always okay to speak up.</p>
+          </div>
+          <div class="info-card">
+            <div class="tag">Hygiene</div>
+            <h3>Front-to-Back Care</h3>
+            <p>Simple daily washing habits and when to tell a parent about itching or discomfort.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (userStage === 'teen') {
+        const circ = 2 * Math.PI * 78;
+        const offset = circ * (1 - selectedLogDay / 28);
+        home.innerHTML = `
+          <div class="card" style="text-align: center;">
+            <div class="ring-wrap">
+              <svg class="ring-svg" viewBox="0 0 190 190">
+                <circle class="ring-track" cx="95" cy="95" r="78" />
+                <circle class="ring-progress" cx="95" cy="95" r="78" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" />
+              </svg>
+              <div class="ring-center">
+                <span class="tag">${periodActive ? 'Period Active' : 'Youth Log'}</span>
+                <div class="day-number">${selectedLogDay}</div>
+                <span class="day-caption">selected day</span>
+              </div>
+            </div>
+            ${renderDayPicker()}
+            <div class="flow-row">
+              <button class="flow-btn ${currentFlow === 'Light' ? 'selected' : ''}" onclick="setFlow('Light')">Light</button>
+              <button class="flow-btn ${currentFlow === 'Normal' ? 'selected' : ''}" onclick="setFlow('Normal')">Normal</button>
+              <button class="flow-btn ${currentFlow === 'Heavy' ? 'selected' : ''}" onclick="setFlow('Heavy')">Heavy</button>
+            </div>
+            <button class="btn-primary" onclick="saveManualDayLog()">Save Day ${selectedLogDay}</button>
+            <p id="youth-msg" style="font-size: 12px; color: var(--blush-soft); margin: 8px 0 0;"></p>
+          </div>
+        `;
+        return;
+      }
+
+      if (userStage === 'adult') {
+        const circ = 2 * Math.PI * 78;
+        const shownNumber = periodActive ? activePeriodDay : selectedLogDay;
+        const offset = circ * (1 - Math.min(baselineCycle, shownNumber) / baselineCycle);
+        home.innerHTML = `
+          <div class="card" style="text-align: center;">
+            <div class="ring-wrap">
+              <svg class="ring-svg" viewBox="0 0 190 190">
+                <circle class="ring-track" cx="95" cy="95" r="78" />
+                <circle id="adult-ring" class="ring-progress" cx="95" cy="95" r="78" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" />
+              </svg>
+              <div class="ring-center">
+                <span class="tag">${periodActive ? 'Period Active' : 'Cycle Log'}</span>
+                <div class="day-number">${selectedLogDay}</div>
+                <span class="day-caption">cycle day</span>
+              </div>
+            </div>
+
+            ${renderDayPicker()}
+
+            <div style="text-align:left; font-size:11px; color:var(--text-muted); margin-bottom:4px;">Flow (Day ${selectedLogDay})</div>
+            <div class="flow-row">
+              <button class="flow-btn ${currentFlow === 'Light' ? 'selected' : ''}" onclick="setFlow('Light')">Light</button>
+              <button class="flow-btn ${currentFlow === 'Normal' ? 'selected' : ''}" onclick="setFlow('Normal')">Normal</button>
+              <button class="flow-btn ${currentFlow === 'Heavy' ? 'selected' : ''}" onclick="setFlow('Heavy')">Heavy</button>
+            </div>
+
+            <div style="text-align:left; font-size:11px; color:var(--text-muted); margin-bottom:4px;">Period Pain (Dysmenorrhea)</div>
+            <div class="pain-row">
+              <button class="pain-btn ${currentPain === 'None' ? 'selected' : ''}" onclick="setPain('None')">None</button>
+              <button class="pain-btn ${currentPain === 'Mild' ? 'selected' : ''}" onclick="setPain('Mild')">Mild</button>
+              <button class="pain-btn ${currentPain === 'Moderate' ? 'selected' : ''}" onclick="setPain('Moderate')">Moderate</button>
+              <button class="pain-btn ${currentPain === 'Severe' ? 'selected' : ''}" onclick="setPain('Severe')">Severe</button>
+            </div>
+
+            ${renderPvacWidget()}
+
+            <div class="btn-row">
+              <button class="btn-primary" onclick="saveManualDayLog()">Save Day ${selectedLogDay}</button>
+              <button class="btn-secondary" onclick="${periodActive ? 'endPeriod()' : 'startPeriod()'}">
+                ${periodActive ? 'Period Ended' : 'Period Started Today'}
+              </button>
+            </div>
+
+            <button class="btn-secondary" style="width:100%; margin-top:10px; padding:11px;" onclick="openAnalyzePage()">
+              Analyze My Cycle vs FIGO →
+            </button>
+            <p id="adult-msg" style="font-size:12px; color:var(--blush-soft); margin:8px 0 0;"></p>
+          </div>
+        `;
+        return;
+      }
+
+      // Senior 50+
+      home.innerHTML = `
+        <div class="card">
+          <div class="tag">Healthy Aging · No Period Tracking</div>
+          <h2 style="font-family: var(--font-display); font-size: 26px; margin: 6px 0 8px;">Women's Wellness 50+</h2>
+          <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin: 0;">
+            Cycle logging is off. Focuses on gynecologic cancer screening, vaginal dryness care, and learning videos.
+          </p>
+        </div>
+        <div class="info-card">
+          <div class="tag">Screening</div>
+          <h3>Gynecologic Cancer Awareness</h3>
+          <p>Know warning signs and recommended cervical/breast screening schedules.</p>
+        </div>
+        <div class="info-card">
+          <div class="tag">Comfort & Care</div>
+          <h3>Managing Vaginal Dryness</h3>
+          <p>Safe moisturizers, lubricants, and when to speak with a gynecologist.</p>
+        </div>
+        <div class="section-header"><h2>Video Learning Space</h2><span>Embed</span></div>
+        <div class="card" style="margin-top: 0;">
+          <div id="video-list"></div>
+          <input id="new-video-title" class="baseline-input" placeholder="Video title..." style="margin-top: 10px;" />
+          <input id="new-video-url" class="baseline-input" placeholder="Paste video URL..." style="margin-top: 6px;" />
+          <button class="btn-primary" style="margin-top: 10px;" onclick="addVideo()">+ Add Learning Video</button>
+        </div>
+      `;
+      renderVideos();
+    }
+
+    function setFlow(level) {
+      currentFlow = level;
+      const entry = dailyCycleLog[selectedLogDay - 1];
+      if (entry) entry.flow = level;
+      saveState();
+      renderHome();
+    }
+
+    function setPain(level) {
+      currentPain = level;
+      const entry = dailyCycleLog[selectedLogDay - 1];
+      if (entry) entry.pain = level;
+      saveState();
+      renderHome();
+    }
+
+    function saveManualDayLog() {
+      const entry = dailyCycleLog[selectedLogDay - 1];
+      if (!entry) return;
+      entry.flow = currentFlow;
+      entry.pain = currentPain;
+      periodActive = true;
+      activePeriodDay = Math.max(activePeriodDay, selectedLogDay);
+      periodDays.add(Math.min(31, selectedLogDay));
+      saveState();
+      renderCalendar();
+      const msg = document.getElementById('adult-msg') || document.getElementById('youth-msg');
+      if (msg) msg.textContent = `Saved Day ${selectedLogDay} (${currentFlow} flow, ${currentPain} pain).`;
+    }
+
+    function startPeriod() {
+      periodActive = true;
+      activePeriodDay = selectedLogDay || 1;
+      periodDays.add(Math.min(31, activePeriodDay));
+      saveState();
+      renderHome();
+      renderCalendar();
+    }
+
+    function endPeriod() {
+      const duration = Math.max(1, activePeriodDay || 1);
+      cycleHistory.push({ gapDays: baselineCycle, durationDays: duration });
+      if (cycleHistory.length > 6) cycleHistory.shift();
+      periodActive = false;
+      activePeriodDay = 0;
+      saveState();
+      renderHome();
+      renderCalendar();
+    }
+
+    // ตรวจจับ IMB อัตโนมัติจากช่องว่างที่เว้นไปใน dailyCycleLog (เช่น มี bleeding หลังเว้นช่วง)
+    function detectImbIndices() {
+      const bleedingDays = dailyCycleLog.filter(d => d.flow !== 'None').map(d => d.day);
+      const flagged = new Set();
+      for (let i = 1; i < bleedingDays.length; i++) {
+        const gap = bleedingDays[i] - bleedingDays[i - 1];
+        if (gap >= 3) flagged.add(bleedingDays[i]);
+      }
+      return flagged;
+    }
+
+    // 4-tier severity: 'ok' (เขียว) | 'borderline' (เหลือง) | 'mild' (แดงอ่อน) | 'severe' (แดงเข้ม)
+    function evaluateFigo() {
+      const gaps = cycleHistory.map(c => c.gapDays);
+      const avgGap = Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length);
+      const spread = Math.max(...gaps) - Math.min(...gaps);
+      const bleedingCount = dailyCycleLog.filter(d => d.flow !== 'None').length;
+      const pbac = getPbacSummary();
+      const imbDetected = detectImbIndices();
+      const hasClots = pvacCounts.pads.clots || pvacCounts.tampon.clots;
+
+      const imbLabel = imbOverrideType === 'Auto'
+        ? (imbDetected.size > 0 ? `Detected (${imbDetected.size}d)` : 'None detected')
+        : imbOverrideType;
+
+      const freqTier = (avgGap < 21 || avgGap > 45) ? 'severe'
+        : (avgGap < 24 || avgGap > 38) ? 'mild'
+        : (avgGap === 24 || avgGap === 38) ? 'borderline' : 'ok';
+
+      const durTier = bleedingCount > 10 ? 'severe'
+        : bleedingCount > 8 ? 'mild'
+        : bleedingCount === 8 ? 'borderline' : 'ok';
+
+      const regTier = spread >= 14 ? 'severe'
+        : spread >= 10 ? 'mild'
+        : spread === 9 ? 'borderline' : 'ok';
+
+      const flowTier = (pbac.score >= 160 || (pbac.score >= 100 && hasClots)) ? 'severe'
+        : (pbac.score >= 100 || hasClots) ? 'mild'
+        : (pbac.score >= 80) ? 'borderline' : 'ok';
+
+      const imbTier = imbOverrideType === 'None' ? 'ok'
+        : (imbDetected.size >= 2 || imbOverrideType === 'Random') ? 'mild'
+        : (imbDetected.size === 1 || imbOverrideType.startsWith('Cyclic')) ? 'borderline' : 'ok';
+
+      const hormTier = hormoneBleed === 'Present' ? 'mild' : 'ok';
+
+      const rows = [
+        { aspect: 'Frequency', normal: '24–38d', yours: `${avgGap}d`, tier: freqTier },
+        { aspect: 'Duration', normal: '≤ 8d', yours: `${bleedingCount}d`, tier: durTier },
+        { aspect: 'Regularity', normal: '≤ 9d', yours: `±${spread}d`, tier: regTier },
+        { aspect: 'Flow / PBAC', normal: '< 100', yours: `${pbac.label} (${pbac.score})`, tier: flowTier },
+        { aspect: 'IMB (Auto)', normal: 'None', yours: imbLabel, tier: imbTier },
+        { aspect: 'Hormone Med', normal: 'None / N/A', yours: hormoneBleed, tier: hormTier }
+      ];
+
+      const rank = { ok: 0, borderline: 1, mild: 2, severe: 3 };
+      const maxTier = rows.reduce((acc, r) => rank[r.tier] > rank[acc] ? r.tier : acc, 'ok');
+
+      return { rows, maxTier, imbDetected };
+    }
+
+    function openAnalyzePage() { renderAnalyze(); switchTab('analyze', null); }
+
+    function renderAnalyze() {
+      const el = document.getElementById('tab-analyze');
+      const { rows, maxTier, imbDetected } = evaluateFigo();
+      const heightMap = { None: 4, Light: 28, Normal: 60, Heavy: 92 };
+      const waveMap = { None: '', Mild: '~', Moderate: '~~', Severe: '~~~' };
+
+      const barsHtml = dailyCycleLog.map(item => {
+        const isImbBar = imbDetected.has(item.day) && imbOverrideType !== 'None';
+        return `
+          <div class="bar-col">
+            <div class="pain-wave">${waveMap[item.pain]}</div>
+            <div class="bar-fill ${isImbBar ? 'imb-detected' : ''}" style="height:${heightMap[item.flow]}px; opacity:${item.flow === 'None' ? '0.2' : '1'};"></div>
+          </div>
+        `;
+      }).join('');
+
+      const labelsHtml = dailyCycleLog.map(item => `<div class="bar-label">D${item.day}</div>`).join('');
+
+      const tableRows = rows.map(r => `
+        <tr>
+          <td><strong>${r.aspect}</strong></td>
+          <td style="color:var(--text-muted);">${r.normal}</td>
+          <td class="st-${r.tier}">${r.yours}</td>
+        </tr>
+      `).join('');
+
+      const alertCopy = {
+        ok: ['Normal FIGO Profile', 'All cycle metrics sit comfortably within standard FIGO reference ranges.'],
+        borderline: ['Borderline / Near Baseline', 'Some values touch the edge of your baseline or FIGO range. Keep observing for 1–2 cycles.'],
+        mild: ['Abnormal — Attention Recommended', 'One or more FIGO metrics are outside normal limits. Consider scheduling a routine gynecology checkup.'],
+        severe: ['Markedly Abnormal — Seek Care Promptly', 'Heavy/clotting bleeding, prolonged duration, or marked irregularity exceeds typical physiological limits. Please consult a clinician.']
+      }[maxTier];
+
+      el.innerHTML = `
+        <div class="section-header">
+          <h2>Cycle Analysis</h2>
+          <button class="btn-secondary" onclick="switchTab('home', document.querySelector('.nav-btn[data-tab=home]'))">← Back</button>
+        </div>
+        <div class="card">
+          <div class="tag">Menstrual Chart</div>
+          <p style="font-size:12px; color:var(--text-secondary); margin:4px 0 0;">
+            Bar = flow (yellow = auto-flagged IMB) · <strong>~</strong> = dysmenorrhea pain
+          </p>
+          <div class="chart-wrap">
+            <div class="chart-bars">${barsHtml}</div>
+            <div style="display:grid; grid-template-columns:repeat(${dailyCycleLog.length},1fr); text-align:center;">${labelsHtml}</div>
+          </div>
+
+          <div style="margin-top:16px;">
+            <strong style="color:var(--blush-soft); font-size:13px;">FIGO Comparison</strong>
+            <table class="figo-table">
+              <thead>
+                <tr><th>Aspect</th><th>Normal</th><th>Your Result</th></tr>
+              </thead>
+              <tbody>${tableRows}</tbody>
+            </table>
+          </div>
+
+          <div class="figo-alert ${maxTier}">
+            <strong>${alertCopy[0]}:</strong> ${alertCopy[1]}
+          </div>
+
+          <div class="imb-review-box">
+            <span class="tag">Post-Log IMB Classification</span>
+            <select class="imb-select" onchange="setImbOverride(this.value)">
+              <option value="Auto" ${imbOverrideType === 'Auto' ? 'selected' : ''}>Auto-detect from logged days</option>
+              <option value="None" ${imbOverrideType === 'None' ? 'selected' : ''}>Mark as No IMB</option>
+              <option value="Random" ${imbOverrideType === 'Random' ? 'selected' : ''}>Random IMB</option>
+              <option value="Cyclic - Early" ${imbOverrideType === 'Cyclic - Early' ? 'selected' : ''}>Cyclic · Early</option>
+              <option value="Cyclic - Mid" ${imbOverrideType === 'Cyclic - Mid' ? 'selected' : ''}>Cyclic · Mid</option>
+              <option value="Cyclic - Late" ${imbOverrideType === 'Cyclic - Late' ? 'selected' : ''}>Cyclic · Late</option>
+            </select>
+            <div style="margin-top:8px;">
+              <label style="font-size:10px; color:var(--text-muted);">Hormone Medication Bleeding</label>
+              <select class="imb-select" onchange="hormoneBleed = this.value; saveState(); renderAnalyze();">
+                <option value="Not Applicable" ${hormoneBleed === 'Not Applicable' ? 'selected' : ''}>Not Applicable</option>
+                <option value="None" ${hormoneBleed === 'None' ? 'selected' : ''}>None</option>
+                <option value="Present" ${hormoneBleed === 'Present' ? 'selected' : ''}>Present</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setImbOverride(val) {
+      imbOverrideType = val;
+      saveState();
+      renderAnalyze();
+    }
+
+    function renderVideos() {
+      const list = document.getElementById('video-list');
+      if (!list) return;
+      list.innerHTML = savedVideos.map(v => `
+        <div class="video-box">
+          <div class="video-thumb">▶ Video Clip</div>
+          <div style="font-size: 13px; font-weight: 600;">${v.title}</div>
+          <a href="${v.url}" target="_blank" style="font-size: 11px; color: var(--blush-main); text-decoration: none;">Open video link →</a>
+        </div>
+      `).join('');
+    }
+
+    function addVideo() {
+      const t = document.getElementById('new-video-title').value.trim();
+      const u = document.getElementById('new-video-url').value.trim() || '#';
+      if (!t) return;
+      savedVideos.unshift({ title: t, url: u });
+      saveState();
+      renderVideos();
+    }
+
+    function renderCalendar() {
+      const cal = document.getElementById('tab-calendar');
+      const predicted = (userStage === 'teen' || userStage === 'adult') ? new Set([29, 30, 31]) : new Set();
+      const fertile = userStage === 'adult' ? new Set([12, 13, 14, 15, 16]) : new Set();
+      const activePeriods = (userStage === 'teen' || userStage === 'adult') ? periodDays : new Set();
+
+      cal.innerHTML = `
+        <div class="section-header"><h2>Calendar</h2><span>January 2027</span></div>
+        <div class="card">
+          <div class="cal-header">
+            <h3>January</h3>
+            <span style="font-size: 11px; color: var(--blush-main);">${(userStage === 'teen' || userStage === 'adult') ? 'Tap to toggle period' : 'Schedule view'}</span>
+          </div>
+          <div class="cal-weekdays">
+            <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+          </div>
+          <div class="cal-days">
+            ${buildMonth(activePeriods, predicted, fertile, 2, userStage === 'teen' || userStage === 'adult')}
+          </div>
+          <div class="cal-legend">
+            <span><i class="dot" style="background: var(--blush-main);"></i>Period</span>
+            <span><i class="dot" style="border: 1px dashed var(--blush-main);"></i>Est. Next</span>
+            ${userStage === 'adult' ? '<span><i class="dot" style="background: var(--sage-soft);"></i>Fertile</span>' : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildMonth(pSet, predSet, fSet, todayDay, interactive) {
+      let html = '';
+      for (let e = 0; e < 5; e++) html += `<div class="cal-day empty"></div>`;
+      for (let d = 1; d <= 31; d++) {
+        let cls = 'cal-day';
+        if (pSet.has(d)) cls += ' period';
+        else if (predSet.has(d)) cls += ' predicted';
+        else if (fSet.has(d)) cls += ' fertile';
+        if (d === todayDay) cls += ' today';
+        const handler = interactive ? `onclick="togglePeriodDay(${d})"` : '';
+        html += `<div class="${cls}" ${handler}>${d}</div>`;
+      }
+      return html;
+    }
+
+    function togglePeriodDay(day) {
+      if (periodDays.has(day)) periodDays.delete(day);
+      else periodDays.add(day);
+      saveState();
+      renderCalendar();
+    }
+
+    function renderVaccines() {
+      const box = document.getElementById('vaccines-content');
+      if (userStage === 'child') {
+        box.innerHTML = `<div class="info-card"><div class="tag">Immunization</div><h3>Childhood Vaccine Schedule</h3><p>Routine school-age vaccines and annual wellness checks.</p></div>`;
+      } else if (userStage === 'teen') {
+        box.innerHTML = `<div class="info-card"><div class="tag">Youth Vaccines</div><h3>HPV & Adolescent Boosters</h3><p>Review recommended HPV vaccine doses.</p></div>`;
+      } else if (userStage === 'adult') {
+        box.innerHTML = `<div class="info-card"><div class="tag">Adult Screening</div><h3>Cervical Screening & HPV</h3><p>Track Pap smear / HPV DNA test dates and public health coverage.</p></div>`;
+      } else {
+        box.innerHTML = `<div class="info-card"><div class="tag">50+ Screening</div><h3>Mammogram & Pelvic Exam</h3><p>Regular screening helps catch gynecologic and breast concerns early.</p></div>`;
+      }
+    }
+
+    function renderGuides() {
+      const box = document.getElementById('guides-content');
+      if (userStage === 'child') {
+        box.innerHTML = `<div class="info-card"><div class="tag">Kid-Safe</div><h3>Getting to Know Your Body</h3><p>Age-appropriate health facts for children and parents.</p></div>`;
+      } else if (userStage === 'teen') {
+        box.innerHTML = `<div class="info-card"><div class="tag">Teens</div><h3>Your First Cycles Explained</h3><p>Why early cycles can vary and when to ask a trusted adult.</p></div>`;
+      } else if (userStage === 'adult') {
+        box.innerHTML = `<div class="info-card"><div class="tag">Baseline</div><h3>What Counts as Normal Flow?</h3><p>Comparing against your own baseline matters more than generic charts.</p></div>`;
+      } else {
+        box.innerHTML = `<div class="info-card"><div class="tag">Gynecologic Health</div><h3>Warning Signs Not to Ignore</h3><p>When to consult a gynecologist after menopause.</p></div>`;
+      }
+    }
+
+    function switchTab(tabName, btn) {
+      ['home', 'calendar', 'vaccines', 'guides', 'analyze'].forEach(t => {
+        const page = document.getElementById(`tab-${t}`);
+        if (page) page.classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      fadePage(`#tab-${tabName}`);
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
